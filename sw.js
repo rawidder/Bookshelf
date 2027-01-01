@@ -1,6 +1,6 @@
 // Macht die App offline nutzbar. Die eigenen Dateien kommen immer zuerst aus dem Netz, damit Updates sofort ankommen.
-const C='bookshelf-v1',OWN=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
-const LIB=['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net'];
+const C='bookshelf-v2',OWN=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','zxing.min.js'];
+const LIB=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(OWN)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bookshelf-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

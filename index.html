@@ -345,7 +345,7 @@ async function search(text){
 function pick(r){const d=dup(r);if(d)return open('book',{id:d.id});const to=S?.to;open('form',{b:{...B('','',0,'',[]),...r,cover:safeUrl(r.cover),demo:false,year:undefined,[to||'owned']:true}})}
 
 /* ---------- Scanner ---------- */
-const lib=()=>window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+const lib=()=>window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='zxing.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
 async function detector(){
   if('BarcodeDetector'in window)try{if((await BarcodeDetector.getSupportedFormats()).includes('ean_13')){const d=new BarcodeDetector({formats:['ean_13']});return async el=>(await d.detect(el)).map(x=>x.rawValue)}}catch{}
   await lib();const Z=window.ZXing,r=new Z.MultiFormatReader();r.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13]],[Z.DecodeHintType.TRY_HARDER,true]]));
