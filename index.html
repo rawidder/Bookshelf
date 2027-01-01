@@ -43,6 +43,7 @@ label.f{display:block;font-weight:700;font-size:14px}label.f>*{margin-top:4px;fo
 #app{max-width:720px;margin:auto;padding-bottom:190px}
 .pad{padding:0 18px}.sec{padding:26px 18px 0;display:grid;gap:14px}
 .top{padding:20px 18px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:clamp(25px,7.6vw,34px);hyphens:auto;overflow-wrap:anywhere}.top>.row{flex:none;gap:8px}
 .scene{position:relative;height:250px;overflow:hidden}.scene>svg{position:absolute;inset:0;width:100%;height:100%}
 .scene .top{position:relative;align-items:flex-start}
 .hero{margin:-105px 18px 0;position:relative;background:var(--card);border-radius:calc(var(--r) + 6px);padding:18px;display:grid;gap:14px;box-shadow:0 12px 30px #0003}
@@ -102,6 +103,7 @@ nav .add{width:56px;height:56px;border-radius:50%;background:var(--acc);color:va
 .res{display:grid;grid-template-columns:58px 1fr;gap:14px;align-items:center;text-align:left;padding:10px;background:var(--card);border-radius:var(--r);width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #cam{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}.camw{position:relative}.camw::after{content:"";position:absolute;inset:30% 12%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 2px #0006}
+.guide{display:grid;gap:10px}.guide details{background:var(--card);border-radius:var(--r);padding:0 16px}.guide summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}.guide [open] summary svg{transform:rotate(90deg)}.guide ol{margin:0;padding:0 0 16px 22px;display:grid;gap:9px}
 iframe{width:100%;height:152px;border:0;border-radius:12px}
 .big{font:600 64px/1 var(--head);text-align:center;font-variant-numeric:tabular-nums}
 #toast{position:fixed;z-index:60;top:14px;left:14px;right:14px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;box-shadow:0 8px 24px #0005}#toast[hidden]{display:none}#toast button{white-space:nowrap;min-height:44px;padding:0 12px;text-decoration:underline}
@@ -124,6 +126,10 @@ iframe{width:100%;height:152px;border:0;border-radius:12px}
 
 <script>
 {
+/* ---------- Version: bei jeder Änderung hochzählen und unter NEWS eintragen ---------- */
+const VERSION='1.1.0',STAND='2. Januar 2027';
+const NEWS=[['1.1.0','Anleitung in der App, Versionsnummer, Anzeige der letzten Sicherung'],['1.0.0','Erste Version mit Regalen, Listen, Timer, Bewertungen, Statistik und Wrapped']];
+
 /* ---------- Helfer ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -137,7 +143,7 @@ const clock=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.fl
 // In der Claude-Vorschau sind fremde Internetseiten und die Kamera gesperrt.
 let inFrame=true;try{inFrame=window.self!==window.top}catch{}
 const PREVIEW=inFrame||!!window.claude;
-const P={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',shelf:'M4 3v18M20 3v18M4 12h16M4 21h16M8 12V5M12 12V5M16 21l-3-6M8 21v-6',plus:'M12 5v14M5 12h14',list:'M12 20s-8-5-8-11a4.500 4.500 0 018-2.500A4.500 4.500 0 0120 9c0 6-8 11-8 11z',chart:'M5 21V11M12 21V4M19 21v-7',x:'M6 6l12 12M18 6L6 18',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',stop:'M6 6h12v12H6z',find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8',dice:'M4 4h16v16H4zM8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01',pal:'M12 3a9 9 0 100 18c2 0 1-3 2-4s7 1 7-5-4-9-9-9zM8 9h.01M13 7h.01M7 14h.01',note:'M9 18V5l11-2v13M9 18a3 3 0 11-3-3 3 3 0 013 3zM20 16a3 3 0 11-3-3 3 3 0 013 3z',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3',pen:'M4 20l1-5L16 4l4 4L9 19z'};
+const P={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',shelf:'M4 3v18M20 3v18M4 12h16M4 21h16M8 12V5M12 12V5M16 21l-3-6M8 21v-6',plus:'M12 5v14M5 12h14',list:'M12 20s-8-5-8-11a4.500 4.500 0 018-2.500A4.500 4.500 0 0120 9c0 6-8 11-8 11z',chart:'M5 21V11M12 21V4M19 21v-7',x:'M6 6l12 12M18 6L6 18',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',stop:'M6 6h12v12H6z',find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8',dice:'M4 4h16v16H4zM8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01',pal:'M12 3a9 9 0 100 18c2 0 1-3 2-4s7 1 7-5-4-9-9-9zM8 9h.01M13 7h.01M7 14h.01',note:'M9 18V5l11-2v13M9 18a3 3 0 11-3-3 3 3 0 013 3zM20 16a3 3 0 11-3-3 3 3 0 013 3z',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 3',help:'M12 3a9 9 0 100 18 9 9 0 000-18zM9.500 9.500a2.500 2.500 0 114 2c-1 .7-1.500 1.200-1.500 2.200M12 17h.01',pen:'M4 20l1-5L16 4l4 4L9 19z'};
 const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const GENRES=['Fantasy','Romance','Thriller','Krimi','Horror','Science-Fiction','Abenteuer','Historisch','Jugendbuch','Klassiker','Humor','Comic & Manga','Sachbuch'];
 const MOODS=['gemütlich','spannend','magisch','romantisch','lustig','traurig','düster','nachdenklich','herzerwärmend','überraschend'];
@@ -170,13 +176,13 @@ function demo(){
   const s=[];
   b.filter(x=>x.read).forEach(x=>{const e=new Date(x.finished+'T20:00');for(let i=0;i<5;i++)s.push({id:uid(),book:x.id,at:+e-i*3*864e5,sec:Math.round(x.pages/5*85),demo:true})});
   [[0,1,25],[0,2,40],[1,4,35],[1,6,50]].forEach(([i,d,m])=>s.push({id:uid(),book:b[i].id,at:+daysAgo(d),sec:m*60,demo:true}));
-  return{v:1,theme:'cozy',books:b,sessions:s,timer:null,tset:{mode:'up',min:25}};
+  return{v:1,theme:'cozy',books:b,sessions:s,timer:null,tset:{mode:'up',min:25},backup:0};
 }
 const safeUrl=u=>/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(u||'')?u:'';
 function clean(d){ // macht auch ältere oder fremde Sicherungen sicher lesbar
   if(!d||!Array.isArray(d.books))throw Error('Keine Bücherregal-Sicherung');
   const books=d.books.filter(b=>b&&b.title).map(b=>({...B('','',0,'',[]),...b,id:String(b.id||uid()).replace(/[^\w-]/g,''),title:String(b.title),author:String(b.author||''),pages:int(b.pages),page:int(b.page),prio:int(b.prio,3),rating:Math.min(5,Math.max(0,+b.rating||0)),cover:safeUrl(b.cover),moods:Array.isArray(b.moods)?b.moods.map(String):[],finished:/^\d{4}-\d\d-\d\d$/.test(b.finished)?b.finished:'',demo:!!b.demo}));
-  return{v:1,theme:THEMES[d.theme]?d.theme:'cozy',books,sessions:(Array.isArray(d.sessions)?d.sessions:[]).map(s=>({id:uid(),book:String(s.book||''),at:+s.at||0,sec:int(s.sec,864000),demo:!!s.demo})),timer:d.timer&&typeof d.timer==='object'?d.timer:null,tset:{mode:d.tset?.mode==='down'?'down':'up',min:int(d.tset?.min,600)||25}};
+  return{v:1,theme:THEMES[d.theme]?d.theme:'cozy',books,sessions:(Array.isArray(d.sessions)?d.sessions:[]).map(s=>({id:uid(),book:String(s.book||''),at:+s.at||0,sec:int(s.sec,864000),demo:!!s.demo})),timer:d.timer&&typeof d.timer==='object'?d.timer:null,tset:{mode:d.tset?.mode==='down'?'down':'up',min:int(d.tset?.min,600)||25},backup:+d.backup||0};
 }
 let D;try{D=clean(JSON.parse(localStorage.getItem(KEY)))}catch{D=demo()}
 let warned=false;
@@ -194,9 +200,9 @@ const prog=b=>`<span class="bar" style="display:block" role="img" aria-label="${
 const tags=b=>[b.genre,...b.moods].filter(Boolean).slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
 const hearts=b=>`<button class="hearts" data-a="prio" data-id="${b.id}" aria-label="Priorität ${b.prio} von 3, tippen zum Ändern">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" stroke-width="2" class="${i<=b.prio?'on':''}"><path d="${P.list}"/></svg>`).join('')}</button>`;
 const SCENE={
-cozy:`<rect width="400" height="250" fill="#e9c99b"/><rect x="215" y="-20" width="160" height="190" rx="80" fill="#fff3d6"/><circle cx="262" cy="72" r="24" fill="#f0a95c"/><path d="M215 120q40-34 80-8t80-14v72H215z" fill="#8fa37a"/><path d="M215 142q60-22 160 4v24H215z" fill="#6f8560"/><path d="M295-20v190M215 78h160" stroke="#a8703f" stroke-width="7"/><rect x="215" y="-20" width="160" height="190" rx="80" fill="none" stroke="#a8703f" stroke-width="10"/><rect y="168" width="400" height="90" fill="#c98e5c"/><rect y="168" width="400" height="9" fill="#a8703f"/><path d="M168 168c-4-34-24-40-32-38 2 20 14 32 32 38zm0 0c2-44 20-54 32-54-2 24-10 44-32 54z" fill="#54694a"/>`,
+cozy:`<rect width="400" height="250" fill="#e9c99b"/><rect x="215" y="-20" width="160" height="190" rx="80" fill="#fff3d6"/><circle cx="250" cy="100" r="22" fill="#f0a95c"/><path d="M215 120q40-34 80-8t80-14v72H215z" fill="#8fa37a"/><path d="M215 142q60-22 160 4v24H215z" fill="#6f8560"/><path d="M295-20v190M215 78h160" stroke="#a8703f" stroke-width="7"/><rect x="215" y="-20" width="160" height="190" rx="80" fill="none" stroke="#a8703f" stroke-width="10"/><rect y="168" width="400" height="90" fill="#c98e5c"/><rect y="168" width="400" height="9" fill="#a8703f"/><path d="M168 168c-4-34-24-40-32-38 2 20 14 32 32 38zm0 0c2-44 20-54 32-54-2 24-10 44-32 54z" fill="#54694a"/>`,
 fantasy:`<rect width="400" height="250" fill="#14304f"/>${[[30,120],[90,98],[140,130],[190,40],[230,90],[260,24],[380,36],[370,110],[60,150],[205,140]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.5:2.500}" fill="#f6dfa0"/>`).join('')}<circle cx="228" cy="62" r="30" fill="#f3d27c"/><circle cx="216" cy="55" r="27" fill="#14304f"/><path d="M0 190q60-50 130-20t130-16 140 10v90H0z" fill="#1f4a5c"/><path d="M262 168V112l10-22 10 22v20h14V96l13-30 13 30v36h14v-16l10-22 10 22v52z" fill="#0c1c30"/><path d="M269 122h6v10h-6zM305 104h8v12h-8zM338 126h6v10h-6z" fill="#e0b453"/><path d="M0 214q90-50 200-24t200-10v70H0z" fill="#173a3c"/>`,
-thriller:`<rect width="400" height="250" fill="#1f1f23"/><circle cx="262" cy="58" r="26" fill="#b9b4b4"/><path d="M0 110h46v-26h40v50h34V70h50v60h40v-34h44v44h38V90h46v-30h34v50h28v140H0z" fill="#2c2d32"/><path d="M0 160h70v-30h44v40h66v-52h46v40h60v-24h50v36h64v80H0z" fill="#121214"/><path d="M196 130h10v13h-10z" fill="#c4405a"/>${Array.from({length:26},(_,i)=>`<path d="M${i*17} ${(i*53)%170}l-7 24" stroke="#fff2" stroke-width="1.500"/>`).join('')}`};
+thriller:`<rect width="400" height="250" fill="#1f1f23"/><circle cx="226" cy="58" r="26" fill="#b9b4b4"/><path d="M0 110h46v-26h40v50h34V70h50v60h40v-34h44v44h38V90h46v-30h34v50h28v140H0z" fill="#2c2d32"/><path d="M0 160h70v-30h44v40h66v-52h46v40h60v-24h50v36h64v80H0z" fill="#121214"/><path d="M196 130h10v13h-10z" fill="#c4405a"/>${Array.from({length:26},(_,i)=>`<path d="M${i*17} ${(i*53)%170}l-7 24" stroke="#fff2" stroke-width="1.500"/>`).join('')}`};
 const ORN={
 cozy:['<path d="M22 70h32l-5 38H27z" fill="#b8674f"/><path d="M20 66h36v9H20z" fill="#cf7e62"/><path d="M38 66C20 60 10 42 12 26c16 4 26 20 26 40zm0 0C36 40 44 18 60 12c6 20-2 44-22 54zm0 0c6-16 16-24 30-24-2 16-14 24-30 24z" fill="#5f7a50"/>','<path d="M14 62h40v34q0 12-12 12H26q-12 0-12-12z" fill="#6f8560"/><path d="M54 70h6q9 2 9 11t-15 13" fill="none" stroke="#6f8560" stroke-width="6"/><path d="M26 52q-6-9 0-18t0-16M42 52q-6-9 0-18t0-16" fill="none" stroke="#a58f76" stroke-width="3" stroke-linecap="round"/>'],
 fantasy:['<path d="M18 96h40l5 13H13z" fill="#8a6428"/><circle cx="38" cy="66" r="33" fill="#5f8fc4"/><path d="M12 72q14-18 27-5t25-7a33 33 0 01-52 12z" fill="#8e6cc0"/><circle cx="27" cy="52" r="7" fill="#fff8"/><path d="M48 50l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#f6dfa0"/>','<path d="M24 54h28v54H24z" fill="#efe3c2"/><path d="M24 54h28v9q-5 14-9 2-4 8-8 0-5 7-11 1z" fill="#fff6dc"/><path d="M38 20q13 17 0 30-13-13 0-30z" fill="#f0b040"/><path d="M12 104h52v5H12z" fill="#b08a3c"/>'],
@@ -206,18 +212,19 @@ const orn=i=>`<svg class="orn" viewBox="0 0 76 110" aria-hidden="true">${ORN[D.t
 /* ---------- Ansichten ---------- */
 let view='start',shelf='owned',look='spine',sort='neu',q='',list='tbr',per=null;
 const ui=(a,id,t,c='btn',x='')=>`<button class="${c}" data-a="${a}" data-id="${id||''}" ${x}>${t}</button>`;
-const top=(h,sub='')=>`<div class="top"><div><h1>${h}</h1>${sub?`<p class="mut">${sub}</p>`:''}</div>${ui('settings','',I('pal'),'ic','aria-label="Design und Einstellungen"')}</div>`;
+const icons=()=>`<div class="row">${ui('help','',I('help'),'ic','aria-label="Anleitung"')}${ui('settings','',I('pal'),'ic','aria-label="Design und Einstellungen"')}</div>`;
+const top=(h,sub='')=>`<div class="top"><div><h1>${h}</h1>${sub?`<p class="mut">${sub}</p>`:''}</div>${icons()}</div>`;
 const V={
 start(){
   const now=D.books.filter(b=>b.reading),a=now[0],t=D.books.filter(b=>b.tbr).sort((x,y)=>y.prio-x.prio);
   const h=new Date().getHours(),g=h<5||h>=22?'Noch ein Kapitel?':h<11?'Guten Morgen':h<18?'Schön, dass du da bist':'Guten Abend';
-  return`<div class="scene"><svg viewBox="0 0 400 250" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${SCENE[D.theme]}</svg><div class="top"><h1 style="max-width:6.500em">${g}</h1>${ui('settings','',I('pal'),'ic','aria-label="Design und Einstellungen"')}</div></div>
+  return`<div class="scene"><svg viewBox="0 0 400 250" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${SCENE[D.theme]}</svg><div class="top"><h1 style="max-width:6.500em">${g}</h1>${icons()}</div></div>
   ${a?`<section class="hero"><button class="now" data-a="book" data-id="${a.id}">${cover(a)}<span style="display:grid;gap:8px"><span class="mut">Gerade lese ich</span><h2>${esc(a.title)}</h2><span class="mut">${esc(a.author)}</span>${prog(a)}<span class="mut">Seite ${num(a.page)} von ${num(a.pages)||'?'} · ${pct(a)} %</span></span></button>
   <div class="row">${ui('tstart',a.id,I('play')+'Lesen starten','btn','style="flex:1"')}${ui('page',a.id,'Seite eintragen','btn s')}</div></section>`
   :`<section class="hero" style="text-align:center;justify-items:center"><h2>Welches Buch beginnst du?</h2><p class="mut">Such dir eins aus deiner TBR-Liste aus oder trag ein neues ein.</p>${ui(t.length?'random':'add','',t.length?I('dice')+'Zufällig wählen':I('plus')+'Buch eintragen')}</section>`}
   ${now.length>1?`<section class="sec"><h2>Auch mittendrin</h2><div class="strip">${now.slice(1).map(b=>`<button class="wide" data-a="book" data-id="${b.id}"><span style="display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center">${cover(b)}<span style="display:grid;gap:7px"><h3>${esc(b.title)}</h3>${prog(b)}<span class="mut">Seite ${num(b.page)} von ${num(b.pages)||'?'}</span></span></span></button>`).join('')}</div></section>`:''}
   <section class="sec"><div class="row sp"><h2>Als Nächstes</h2>${ui('golist','tbr','Alle ansehen','link')}</div>${t.length?`<div class="strip">${t.slice(0,8).map(b=>`<button data-a="book" data-id="${b.id}" aria-label="${esc(b.title)}">${cover(b)}</button>`).join('')}</div>`:'<p class="mut">Deine TBR-Liste ist noch leer.</p>'}</section>
-  ${D.books.some(b=>b.demo)?`<section class="pad" style="padding-top:12px"><div class="demo row sp wrap"><span>Das sind Beispielbücher zum Ausprobieren.</span>${ui('cleardemo','','Beispiele entfernen','link')}</div></section>`:''}`},
+  ${D.books.some(b=>b.demo)?`<section class="pad" style="padding-top:12px"><div class="demo row sp wrap"><span>Das sind Beispielbücher zum Ausprobieren.</span>${ui('help','','Anleitung lesen','link')}${ui('cleardemo','','Beispiele entfernen','link')}</div></section>`:''}`},
 regal(){
   const all=D.books.filter(b=>shelf==='owned'?b.owned:b.read);
   return top('Meine Regale')+`<div class="pad seg" style="margin:0 18px;padding:4px">${[['owned','Mein Besitz'],['read','Gelesen']].map(([k,n])=>ui('shelf',k,`${n} (${D.books.filter(b=>k==='owned'?b.owned:b.read).length})`,'',`aria-pressed="${shelf===k}"`)).join('')}</div>
@@ -311,8 +318,23 @@ stop(){const t=D.timer,b=get(t.book),m=Math.max(1,Math.round(elapsed()/60));
 page(s){const b=get(s.id);return head('Wo bist du gerade?')+`<form data-s="page" style="display:grid;gap:16px"><label class="f">${esc(b.title)}, Seite<input id="pg" inputmode="numeric" style="font-size:28px;height:64px" value="${b.page||''}"></label>${b.pages?`<input id="pr" type="range" aria-label="Seite" min="0" max="${b.pages}" value="${b.page}" style="padding:0;accent-color:var(--acc)">`:''}<button class="btn full">Speichern</button></form>`},
 random(s){const b=get(s.id);return head(s.done?'Dein nächstes Buch':'Ich mische …')+`<div style="display:grid;justify-items:center;gap:16px;text-align:center"><div style="width:190px">${cover(b)}</div>${s.done?`<h2>${esc(b.title)}</h2><p>${esc(b.author)}</p>${ui('read',b.id,'Das lese ich!','btn full')}${ui('random','',I('dice')+'Nochmal mischen','btn s full')}`:''}</div>`},
 settings(){return head('Stimmung wählen')+`<div class="sw">${Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" data-a="theme" data-id="${k}" aria-pressed="${D.theme===k}"><span>${t.c.slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${t.n}</button>`).join('')}</div>
-  <section class="panel"><h3>Sicherung</h3><p class="mut">Alles wird nur auf diesem Gerät gespeichert. Mit einer Sicherung geht nichts verloren, und du kannst auf ein anderes Gerät umziehen.</p>${PREVIEW?'':ui('export','','Sicherung als Datei speichern','btn s full')}${ui('copy','','Sicherung kopieren','btn s full')}<label class="f">Sicherung aus Datei laden<input id="imp" type="file" accept=".json,application/json" data-import></label><form data-s="paste" class="row"><input id="ptxt" placeholder="Oder kopierten Text einfügen" aria-label="Sicherungstext"><button class="btn s">Laden</button></form></section>
-  ${D.books.some(b=>b.demo)?ui('cleardemo','','Beispielbücher entfernen','btn s full'):ui('loaddemo','','Beispielbücher dazuladen','link')}`}};
+  <section class="panel"><h3>Sicherung</h3><p class="mut">Alles wird nur auf diesem Gerät gespeichert. Mit einer Sicherung kannst du deine Bücher wiederherstellen oder auf ein anderes Gerät umziehen.</p><p><b>Letzte Sicherung:</b> ${last()}</p>${PREVIEW?'':ui('export','','Sicherung als Datei speichern','btn s full')}${ui('copy','','Sicherung kopieren','btn s full')}<label class="f">Sicherung aus Datei laden<input id="imp" type="file" accept=".json,application/json" data-import></label><form data-s="paste" class="row"><input id="ptxt" placeholder="Oder kopierten Text einfügen" aria-label="Sicherungstext"><button class="btn s">Laden</button></form></section>
+  ${D.books.some(b=>b.demo)?ui('cleardemo','','Beispielbücher entfernen','btn s full'):ui('loaddemo','','Beispielbücher dazuladen','link')}
+  ${ui('help','',I('help')+'Anleitung','btn s full')}<p class="mut" style="text-align:center">Version ${VERSION} vom ${STAND}</p>`},
+help(){return head('Anleitung')+`<section class="panel"><h3>Das Wichtigste zuerst</h3><p>Deine Bücher liegen <b>nur auf diesem Gerät</b>, nicht im Internet. Was du einträgst, speichert die App sofort von selbst. Geht das Gerät verloren oder löschst du die App, sind die Bücher weg, außer du hast eine Sicherung.</p><p><b>Mach deshalb etwa einmal im Monat eine Sicherung.</b></p><p class="mut">Letzte Sicherung: ${last()}</p>${ui('settings','','Zur Sicherung','btn full')}</section>
+  <div class="guide">${GUIDE.map(([t,l])=>`<details><summary><h3>${t}</h3>${I('next')}</summary><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}</div>
+  <section class="panel"><h3>Version ${VERSION}</h3><p class="mut">Stand: ${STAND}</p>${NEWS.map(([v,t])=>`<p><b>${v}</b> ${t}</p>`).join('')}</section>`}};
+const last=()=>D.backup?new Date(D.backup).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'noch keine';
+const GUIDE=[
+['App aufs Handy holen',['<b>iPhone oder iPad:</b> Öffne die Adresse in Safari, tippe auf Teilen und dann auf „Zum Home-Bildschirm“.','<b>Android:</b> Öffne die Adresse in Chrome, tippe auf das Menü mit den drei Punkten und dann auf „Zum Startbildschirm hinzufügen“ oder „App installieren“.','Öffne die App danach <b>immer über das Symbol</b>. Auf dem iPhone haben Safari und die App getrennte Speicher, deine Bücher wären sonst an zwei Orten.','Entferne die Beispielbücher auf der Startseite und trag dein erstes eigenes Buch ein.']],
+['Bücher eintragen',['Tippe unten auf das Plus.','Such nach Titel, Autor oder ISBN, oder tippe auf „Scannen“ und halte den Strichcode von der Buchrückseite in den Rahmen. Beim ersten Mal musst du die Kamera erlauben.','Tippe auf das richtige Buch und prüfe Seitenzahl und Genre. Beides kannst du ändern, auch ein eigenes Coverfoto ist möglich.','Wähle, wo es hingehört, und tippe auf „Ins Regal stellen“.','Nichts gefunden? Dann nimm „Ohne Suche selbst eintragen“.']],
+['Regale und Listen',['<b>Mein Besitz</b> zeigt alles, was bei dir zu Hause steht, <b>Gelesen</b> alles, was du durchgelesen hast. Ein Buch kann in beiden stehen.','Die <b>TBR-Liste</b> ist für Bücher, die du als Nächstes lesen willst. „Zufällig wählen“ entscheidet für dich.','Auf der <b>Wunschliste</b> stellt „Gekauft!“ ein Buch direkt in dein Regal.','Tippe auf die Herzen, um die Priorität zu ändern. Viele Herzen stehen oben.']],
+['Lesen mit dem Timer',['Tippe auf „Lesen starten“ und wähle Stoppuhr oder Countdown.','Die Leiste bleibt sichtbar, während du in der App stöberst. Die Zeit läuft auch weiter, wenn das Handy gesperrt ist.','Der Ton am Ende des Countdowns kommt bei gesperrtem Handy eventuell erst, wenn du die App wieder öffnest.','Tippe zum Beenden auf das Quadrat und trag deine Seite ein. Dein Fortschritt wird dann aktualisiert.']],
+['Bewerten, Notizen und Musik',['Öffne ein Buch. Tippst du auf die linke Hälfte eines Sterns, gibt es einen halben.','Notizen und Stimmungen werden sofort gespeichert, einen Speichern-Knopf brauchst du nicht.','Für den Soundtrack: Öffne in Spotify die Playlist, tippe auf Teilen und „Link kopieren“, und füge ihn beim Buch ein.']],
+['Daten sichern',['Tippe oben rechts auf die Palette und dann auf „Sicherung als Datei speichern“.','Auf dem iPhone wählst du „In Dateien sichern“ und am besten iCloud Drive. Dann bleibt die Sicherung erhalten, auch wenn das Handy kaputtgeht.','Die Datei heißt „Buecherregal-Sicherung“ mit Datum. Heb die neueste auf.','Klappt das nicht, nimm „Sicherung kopieren“ und füge den Text in eine Notiz ein.','In der Sicherung stehen auch deine Notizen. Gib sie nur Leuten, die das lesen dürfen.']],
+['Neues Handy oder Bücher wiederherstellen',['Mach auf dem alten Gerät eine frische Sicherung.','Hol die App auf das neue Gerät und öffne sie über das Symbol.','Tippe auf die Palette und wähle bei „Sicherung aus Datei laden“ deine Datei aus.','<b>Achtung:</b> Das Laden ersetzt alles, was gerade in der App steht. Direkt danach kannst du es noch rückgängig machen.','Zwei Geräte gleichen sich nicht von selbst ab. Nutze am besten nur eines.']],
+['Was deine Bücher löschen würde',['Die App vom Home-Bildschirm löschen.','In den Browser-Einstellungen die Websitedaten löschen.','Die App in einem privaten Fenster benutzen, denn dort wird nichts dauerhaft gespeichert.','Nur im Safari-Tab arbeiten: Safari kann Daten löschen, wenn du die Seite länger nicht besuchst.']],
+['Wenn etwas nicht klappt',['<b>Buchsuche:</b> Sie braucht Internet. Alles andere geht auch ohne.','<b>Scanner:</b> Sorge für gutes Licht, oder nimm „Foto vom Strichcode nehmen“. Ist die Kamera gesperrt, erlaube sie in den Einstellungen des Handys.','<b>Neue Version:</b> Schließe die App ganz und öffne sie mit Internet wieder. Deine Bücher bleiben dabei erhalten. Die Versionsnummer steht hier ganz unten.']]];
 
 /* ---------- Buchsuche: Open Library, ergänzt durch Google Books ---------- */
 const G=[[/manga|comic|graphic novel/i,'Comic & Manga'],[/science.?fiction|dystop/i,'Science-Fiction'],[/fantasy|magic|wizard|dragon|magie/i,'Fantasy'],[/horror|vampire|ghost/i,'Horror'],[/detective|mystery|crime|krimi/i,'Krimi'],[/thriller|suspense/i,'Thriller'],[/romance|love stor|liebe/i,'Romance'],[/adventure|abenteuer/i,'Abenteuer'],[/histor/i,'Historisch'],[/humou?r/i,'Humor'],[/juvenile|young adult|jugend/i,'Jugendbuch'],[/classic/i,'Klassiker']];
@@ -408,7 +430,7 @@ let tt,undo=null;
 function toast(m,act,fn){undo=fn||null;const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${act?ui('undo','',esc(act),''):''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,act?7000:3500)}
 let spin;
 const A={
-  nav(v){hush();view=v;per=null;render();scrollTo(0,0)},settings(){open('settings')},close,
+  nav(v){hush();view=v;per=null;render();scrollTo(0,0)},settings(){open('settings')},help(){open('help')},close,
   theme(t){D.theme=t;save();render();drawSheet()},
   shelf(v){shelf=v;render()},look(){look=look==='spine'?'cover':'spine';render()},list(v){list=v;render()},golist(v){list=v;A.nav('listen')},per(v){per=v==='all'?v:+v;render()},
   book(id){open('book',{id})},add(k){if(k!=='keep')results=null;open('add',{to:['tbr','wish'].includes(k)?k:S?.to})},
@@ -430,10 +452,14 @@ const A={
   tstop(){pause(true);open('stop');tick()},sfin(){endTimer(true)},tcont(){pause(false);close();tick()},tdrop(){const old=D.timer;D.timer=null;save();close();tick();toast('Zeit verworfen.','Rückgängig',()=>{if(!D.timer){D.timer=old;tick()}})},
   cleardemo(){const o={b:D.books,s:D.sessions};D.books=D.books.filter(b=>!b.demo);D.sessions=D.sessions.filter(s=>!s.demo);if(D.timer&&!get(D.timer.book))D.timer.book='';per=null;save();S?close():render();toast('Dein Regal ist jetzt leer und bereit.','Rückgängig',()=>{D.books=[...D.books,...o.b.filter(b=>!get(b.id))];D.sessions=o.s})},
   loaddemo(){const d=demo();D.books.push(...d.books.filter(b=>!dup(b)));D.sessions.push(...d.sessions.filter(s=>get(s.book)));save();close()},
-  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download=`Buecherregal-Sicherung-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},
-  async copy(){try{await navigator.clipboard.writeText(JSON.stringify(D));toast('Kopiert. Füge den Text zum Beispiel in deine Notizen ein.')}catch{toast('Kopieren wurde vom Browser blockiert.')}},
+  async export(){
+    const txt=()=>JSON.stringify({...D,backup:Date.now()}),name=`Buecherregal-Sicherung-${iso()}.json`,f=new File([txt()],name,{type:'application/json'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return backedUp('Sicherung erstellt.')}catch(e){if(e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);backedUp('Sicherung erstellt.')},
+  async copy(){try{await navigator.clipboard.writeText(JSON.stringify({...D,backup:Date.now()}));backedUp('Kopiert. Füge den Text zum Beispiel in deine Notizen ein.')}catch{toast('Kopieren wurde vom Browser blockiert.')}},
   wrapped(y){wrapped(+y)},wclose(){$('#wrap').hidden=true},wgo(d){const s=$('#slides');s.scrollBy({left:d*s.clientWidth,behavior:'smooth'})}
 };
+const backedUp=m=>{D.backup=Date.now();save();if(S?.type==='settings')drawSheet();toast(m)};
 const keepT=()=>{const m=$('#tm');if(m)D.tset.min=int(m.value,600)||25};
 function formRead(){const f=$('[data-s=form]');if(!f)return;const v=new FormData(f);Object.assign(S.b,{title:v.get('title').trim(),author:v.get('author').trim(),pages:int(v.get('pages')),isbn:isbn(v.get('isbn'))||v.get('isbn').trim(),genre:v.get('genre')})}
 function restore(txt){try{const n=clean(JSON.parse(txt)),old=D;D=n;save();close();tick();toast(`${D.books.length} Bücher geladen.`,'Rückgängig',()=>{D=old})}catch{toast('Das ist keine gültige Sicherung.')}}

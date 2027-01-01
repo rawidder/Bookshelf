@@ -6,3 +6,4 @@ Persönliche Bücher-App fürs Smartphone: virtuelle Regale, TBR- und Wunschlist
 - Buchdaten kommen von Open Library und Google Books.
 - Alle Einträge bleiben im Browser des jeweiligen Geräts. In diesem Repository liegen keine persönlichen Daten.
 - Der Strichcode-Scanner nutzt ZXing (`zxing.min.js`, Version 0.21.3, Lizenz in `zxing-LICENSE.txt`).
+- Eine Anleitung steckt in der App hinter dem Fragezeichen. Versionsnummer und Änderungen stehen in `index.html` unter `VERSION` und `NEWS`.
